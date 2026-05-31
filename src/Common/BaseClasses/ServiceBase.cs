@@ -32,7 +32,7 @@ public abstract class ServiceBase
     /// <param name="message">Optional success message</param>
     /// <returns>A successful Result</returns>
     protected Result<T> Ok<T>(T data, string? message = null)
-        => Success(data, message);
+        => Result<T>.Success(data, message);
 
     /// <summary>
     /// Creates a failure result by propagating a failed Result.
@@ -40,16 +40,21 @@ public abstract class ServiceBase
     /// <param name="failedResult">The failed result to propagate</param>
     /// <returns>A failure Result with the same message and error code</returns>
     protected Result<T> Failure<T>(Result failedResult)
-        => Result<T>.Failure(failedResult.Message, failedResult.ErrorCode);
+        => Result<T>.Failure(
+            failureCode: failedResult.FailureCode ?? string.Empty,
+            failureMessage: failedResult.Message);
 
     /// <summary>
     /// Creates a failure result by propagating a failed generic Result.
     /// </summary>
-    /// <typeparam name="T">The type of the failed result</typeparam>
+    /// <typeparam name="TInput">The type of the input result</typeparam>
+    /// <typeparam name="TOutput">The type of the output result</typeparam>
     /// <param name="failedResult">The failed result to propagate</param>
-    /// <returns>A failure Result with the same message and error code</returns>
+    /// <returns>A failure Result with the same message and failure code</returns>
     protected Result<TOutput> Failure<TInput, TOutput>(Result<TInput> failedResult)
-        => Result<TOutput>.Failure(failedResult.Message, failedResult.ErrorCode);
+        => Result<TOutput>.Failure(            
+            failureCode: failedResult.FailureCode ?? string.Empty,
+            failureMessage: failedResult.Message);
 
 
     /// <summary>
@@ -59,7 +64,43 @@ public abstract class ServiceBase
     /// <param name="failedResult">The failed result to propagate</param>
     /// <returns>A failure Result with the same message and error code</returns>
     protected Result Failure<T>(Result<T> failedResult)
-       => Result.Failure(failedResult.Message, failedResult.ErrorCode);
+       => Result.Failure(
+        failureCode: failedResult.FailureCode ?? string.Empty, 
+        failureMessage: failedResult.Message);
 
+    protected Result<T> Failure<T>(string failureCode, string? failureMessage = null)
+        => Result<T>.Failure(
+            failureCode: failureCode, 
+            failureMessage: failureMessage);
+
+    protected Result<T> FailWithCode<T>(string code)
+        => Result<T>.FailWithCode(code);
+
+    protected Result<T> FailWithMessage<T>(string message)
+        => Result<T>.FailWithMessage(message);
+
+    protected Result<T> Error<T>(Exception exception, string? errorCode = null)
+        => Result<T>.Error(exception, errorCode);
+
+
+    //------- Non-generic methods -------
+
+    protected Result Ok(string? message = null)
+        => Result.Ok(message);
+
+    protected Result Success(string? message = null)
+        => Result.Success(message);
+
+    protected Result Failure(string failureCode, string? failureMessage = null)
+        => Result.Failure(failureCode: failureCode, failureMessage: failureMessage);
+
+    protected Result FailWithCode(string code)
+        => Result.FailWithCode(code);
+
+    protected Result FailWithMessage(string message)
+        => Result.FailWithMessage(message);
+
+    protected Result Error(Exception exception, string? errorCode = null)
+        => Result.Error(exception, errorCode);
 
 }

@@ -46,6 +46,15 @@ dotnet new gitignore --output Vexit/src
 sed -i '/<\/PropertyGroup>/i\    <Version>1.0.0<\/Version>' Vexit/src/Vexit.csproj # Add version to Vexit.csproj
 ```
 
+
+## Add Documentation Generation
+
+```bash
+sed -i '/<\/PropertyGroup>/i\    <GenerateDocumentationFile>true<\/GenerateDocumentationFile>' Vexit/src/Vexit.csproj # Generate XML doc file for IntelliSense tooltips
+sed -i '/<\/PropertyGroup>/i\    <!-- TODO: Add XML comments across public API and re-enable these warnings. -->' Vexit/src/Vexit.csproj
+sed -i '/<\/PropertyGroup>/i\    <NoWarn>$(NoWarn);1591;1570;1572;1573;1587<\/NoWarn>' Vexit/src/Vexit.csproj # Suppress XML-comment warning noise for now
+```
+
 ## Build
 
 ```bash

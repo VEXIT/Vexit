@@ -5,6 +5,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Version>1.0.0</Version>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- TODO: Add XML comments across public API and re-enable these warnings. -->
+    <NoWarn>$(NoWarn);1591;1570;1572;1573;1587;</NoWarn>
   </PropertyGroup>
 
 </Project>

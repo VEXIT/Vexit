@@ -8,6 +8,7 @@
  ************************************************************/
 
 using System.Collections.Concurrent;
+using Vexit.Common.Extensions.StringExtensions;
 
 namespace Vexit.Common.BaseClasses;
 
@@ -16,7 +17,7 @@ namespace Vexit.Common.BaseClasses;
 /// but also expose a canonical string representation and helper methods.<br/>
 /// Instances are auto-generated from enum values in the static constructor.
 /// </summary>
-public class SmartEnumBase<TEnum, TDerived> 
+public class SmartEnumBase<TEnum, TDerived>
     where TEnum : struct, Enum
     where TDerived : SmartEnumBase<TEnum, TDerived>
 {
@@ -71,9 +72,44 @@ public class SmartEnumBase<TEnum, TDerived>
     public string Name { get; }
 
     /// <summary>
+    /// The lowercase string value of the enum.
+    /// </summary>
+    public string NameLower => Name.ToLower();
+
+    /// <summary>
+    /// The uppercase string value of the enum.
+    /// </summary>
+    public string NameUpper => Name.ToUpper();
+
+    /// <summary>
+    /// The snake_case string value of the enum.
+    /// </summary>
+    public string NameSnake => Name.ToSnakeCase();
+
+    /// <summary>
+    /// The kebab-case string value of the enum.
+    /// </summary>
+    public string NameKebab => Name.ToKebabCase();
+
+    /// <summary>
+    /// The sentence case string value of the enum.
+    /// </summary>
+    public string NameSentence => Name.ToSentenceCase();
+
+    /// <summary>
+    /// The camelCase string value of the enum.
+    /// </summary>
+    public string NameCamel => Name.ToCamelCase();
+
+    /// <summary>
     /// Returns the canonical string name of this enum value.
     /// </summary>
     public override string ToString() => Name;
+
+    /// <summary>
+    /// Returns the canonical string name of this enum value.
+    /// </summary>
+    public string ToName() => Name;
 
     /// <summary>
     /// Implicitly converts a smart enum to its underlying enum value.
@@ -94,7 +130,7 @@ public class SmartEnumBase<TEnum, TDerived>
     /// Gets all instances of this smart enum type.
     /// </summary>
     public static IReadOnlyList<TDerived> List => ByEnum.Values.ToList().AsReadOnly();
-    
+
     /// <summary>
     /// Returns a comma-separated string of all smart enum names.
     /// </summary>
@@ -112,6 +148,14 @@ public class SmartEnumBase<TEnum, TDerived>
             ? smart
             : throw new ArgumentException($"No {typeof(TDerived).Name} for value {enumValue}");
 
+    /// <summary>
+    /// Gets the smart enum instance for the specified string name.
+    /// </summary>
+    /// <param name="name">The string name to look up (case-insensitive).</param>
+    /// <returns>The smart enum instance for the specified name.</returns>
+    /// <exception cref="ArgumentException">Thrown when no smart enum instance exists for the specified name.</exception>
+    public static TDerived FromName(string name) => FromString(name);
+    
     /// <summary>
     /// Gets the smart enum instance for the specified string name.
     /// </summary>

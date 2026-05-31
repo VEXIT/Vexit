@@ -1,6 +1,4 @@
-﻿
-
-/*****************************************
+﻿/*****************************************
  * 
  *  Copyright        :  © VEXIT® 2019, www.vexit.com
  *  Author           :  Vex Tatarevic
@@ -43,7 +41,6 @@ public static class StringUtil
     {
         return Regex.Replace(str, "[a-z][A-Z]", m => $"{m.Value[0]} {char.ToLower(m.Value[1])}");
     }
-
 
     public static string ToPlural(string singularString, string pluralString) { return pluralString ?? $"{singularString}s"; }
 
@@ -107,7 +104,4 @@ public static class StringUtil
         string result = text.Remove(index, stringToFind.Length).Insert(index, replacementString);
         return result;
     }
-
-
-
 }

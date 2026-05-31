@@ -36,12 +36,13 @@ public interface IIResult
     string? Message { get; }
 
     /// <summary>
-    /// Optional error code for programmatic error handling
+    /// Optional failure code for programmatic failure handling <br />
+    /// This could be developer defined FailureCode constant or Exception error code returned from the exception
     /// </summary>
-    string? ErrorCode { get; }
+    string? FailureCode { get; }
 
     /// <summary>
-    /// The exception that caused the failure (if any)
+    /// The exception that caused the failure (if any) - This is used for system errors
     /// </summary>
     Exception? Exception { get; }
 

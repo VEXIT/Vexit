@@ -7,6 +7,8 @@
  *
  *************************************************************/
 
+using System.Text.Json.Serialization;
+
 namespace Vexit.Common.Models;
 
 /// <summary>
@@ -16,79 +18,72 @@ namespace Vexit.Common.Models;
 /// <typeparam name="T">The type of data returned on success</typeparam>
 public readonly record struct Result<T> : IIResult<T>
 {
-    private Result(bool isSuccess, T? data, string? message, string? errorCode, Exception? exception = null)
+    private Result(bool isSuccess, T? data, string? message, string? failureCode, Exception? exception = null)
     {
         IsSuccess = isSuccess;
         Data = data;
         Message = message;
-        ErrorCode = errorCode;
+        FailureCode = failureCode;
         Exception = exception;
     }
 
     /// <summary>
-    /// Indicates if the operation was successful
+    /// <inheritdoc cref="IIResult.IsSuccess"/>
     /// </summary>
     public bool IsSuccess { get; }
 
     /// <summary>
-    /// Indicates if the operation failed (any failure, including errors)
+    /// <inheritdoc cref="IIResult.IsFailure"/>
     /// </summary>
     public bool IsFailure => !IsSuccess;
 
     /// <summary>
-    /// Indicates if the operation failed due to a system error (exception)
+    /// <inheritdoc cref="IIResult.IsError"/>
     /// </summary>
     public bool IsError => Exception != null;
 
 
     /// <summary>
-    /// Whether the result has message to print
+    /// <inheritdoc cref="IIResult.HasMessage"/>
     /// </summary>
     public bool HasMessage => !string.IsNullOrEmpty(Message);
 
-    /// <summary>
-    /// The data returned when the operation is successful
-    /// </summary>
     public T? Data { get; }
 
     /// <summary>
-    /// Optional message describing the result (success or error)
+    /// <inheritdoc cref="IIResult.Message"/>
     /// </summary>
     public string? Message { get; }
 
     /// <summary>
-    /// Optional error code for programmatic error handling
+    /// <inheritdoc cref="IIResult.FailureCode"/>
     /// </summary>
-    public string? ErrorCode { get; }
+    public string? FailureCode { get; }
 
     /// <summary>
-    /// The exception that caused the failure (if any)
+    /// <inheritdoc cref="IIResult.Exception"/>
     /// </summary>
+    [JsonIgnore] 
     public Exception? Exception { get; }
 
+    //--------------------------------------------
     // Factory Methods for Clean Instantiation
-
-    /// <summary>
-    /// Creates a successful result with data
-    /// </summary>
+    //--------------------------------------------
     public static Result<T> Success(T data, string? message = null)
         => new(true, data, message, null, null);
 
-    /// <summary>
-    /// Creates a successful result without data (for void operations)
-    /// </summary>
     public static Result<T> Ok(string? message = null)
         => new(true, default, message, null, null);
 
-    /// <summary>
-    /// Creates a failure result with an error message
-    /// </summary>
-    public static Result<T> Failure(string? errorMessage = null, string? errorCode = null)
-        => new(false, default, errorMessage, errorCode, null);
+    public static Result<T> Failure(string? failureCode = null, string? failureMessage = null)
+        => new(false, default, failureMessage, failureCode, null);
 
-    /// <summary>
-    /// Creates a failure result with an exception
-    /// </summary>
+    public static Result<T> FailWithCode(string failureCode)
+        => new(false, default, null, failureCode, null);
+
+    public static Result<T> FailWithMessage(string failureMessage)
+        => new(false, default, failureMessage, null, null);
+
     public static Result<T> Error(Exception ex, string? errorCode = null)
         => new(false, default, ex.Message, errorCode, ex);
 }
@@ -99,72 +94,67 @@ public readonly record struct Result<T> : IIResult<T>
 /// </summary>
 public readonly record struct Result : IIResult
 {
-    private Result(bool isSuccess, string? message, string? errorCode, Exception? exception = null)
+    private Result(bool isSuccess, string? message, string? failureCode, Exception? exception = null)
     {
         IsSuccess = isSuccess;
         Message = message;
-        ErrorCode = errorCode;
+        FailureCode = failureCode;
         Exception = exception;
     }
 
     /// <summary>
-    /// Indicates if the operation was successful
+    /// <inheritdoc cref="IIResult.IsSuccess"/>
     /// </summary>
     public bool IsSuccess { get; }
 
     /// <summary>
-    /// Indicates if the operation failed (any failure, including errors)
+    /// <inheritdoc cref="IIResult.IsFailure"/>
     /// </summary>
     public bool IsFailure => !IsSuccess;
 
     /// <summary>
-    /// Indicates if the operation failed due to a system error (exception)
+    /// <inheritdoc cref="IIResult.IsError"/>
     /// </summary>
     public bool IsError => Exception != null;
 
     /// <summary>
-    /// Whether the result has message to print
+    /// <inheritdoc cref="IIResult.HasMessage"/>
     /// </summary>
     public bool HasMessage => !string.IsNullOrEmpty(Message);
 
     /// <summary>
-    /// Optional message describing the result (success or error)
+    /// <inheritdoc cref="IIResult.Message"/>
     /// </summary>
     public string? Message { get; }
 
     /// <summary>
-    /// Optional error code for programmatic error handling
+    /// <inheritdoc cref="IIResult.FailureCode"/>
     /// </summary>
-    public string? ErrorCode { get; }
+    public string? FailureCode { get; }
 
     /// <summary>
-    /// The exception that caused the failure (if any)
+    /// <inheritdoc cref="IIResult.Exception"/>
     /// </summary>
+    [JsonIgnore] 
     public Exception? Exception { get; }
 
     // Factory Methods for Clean Instantiation
 
-    /// <summary>
-    /// Creates a successful result
-    /// </summary>
     public static Result Ok(string? message = null)
         => new(true, message, null, null);
 
-    /// <summary>
-    /// Creates a successful result (alias for Ok)
-    /// </summary>
     public static Result Success(string? message = null)
         => Ok(message);
 
-    /// <summary>
-    /// Creates a failure result with an error message
-    /// </summary>
-    public static Result Failure(string? errorMessage = null, string? errorCode = null)
-        => new(false, errorMessage, errorCode, null);
+    public static Result Failure(string failureCode, string? failureMessage = null )
+        => new(false, failureMessage, failureCode, null);
 
-    /// <summary>
-    /// Creates a failure result with an exception
-    /// </summary>
+    public static Result FailWithCode(string failureCode)
+        => new(false, null, failureCode, null);
+
+    public static Result FailWithMessage(string failureMessage)
+        => new(false, failureMessage, null, null);
+
     public static Result Error(Exception ex, string? errorCode = null)
         => new(false, ex.Message, errorCode, ex);
 }

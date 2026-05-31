@@ -94,8 +94,6 @@ public class EncryptionUtil
     /// <summary>
     /// Encrypts <paramref name="plainText"/> using a key derived as SHA-256(password).
     /// </summary>
-    /// <param name="plainText">Plaintext to encrypt.</param>
-    /// <param name="password">Password used directly via SHA-256.</param>
     /// <returns>Base64 string of nonce|tag|ciphertext.</returns>
     /// <remarks>
     /// Obsolete: This derivation is unsalted and vulnerable to brute-force. Use
