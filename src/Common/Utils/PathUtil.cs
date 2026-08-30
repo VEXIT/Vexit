@@ -4,7 +4,9 @@
  *  Author       :  Vex Tatarevic
  *  Date Created :  2025-11-25
  *  Date Updated : 2025-12-01 - Vex | Added GetFullPath method
- *  
+ *                 2026-07-13 - Vex | ToCurrentOsFormat converts MSYS /c/ paths on Windows
+ *                 2026-08-18 | Vex | Unix Combine / GetDirectoryName (file IO lives in FileUtil)
+ *
  *************************************************************/
 
 namespace Vexit.Common.Utils;
@@ -51,9 +53,65 @@ public static class PathUtil
         return ToUnixFormat(Path.GetFullPath(path));
     }
 
-    public static string ToCurrentOsFormat(string pathInUnixFormat)
+    /// <summary>
+    /// Converts a bash/Unix path to the current OS full path. <br/>
+    /// On Windows, MSYS/Git Bash paths like <c>/c/_vexit/ai</c> become <c>C:\_vexit\ai</c>. <br/>
+    /// Expands a leading <c>~</c> before conversion.
+    /// </summary>
+    /// <param name="path">Path in Unix/MSYS or native format.</param>
+    /// <returns>Full path for the current OS.</returns>
+    public static string ToCurrentOsFormat(string path)
     {
-        return Path.GetFullPath(pathInUnixFormat);
+        if (string.IsNullOrWhiteSpace(path))
+            return path;
+
+        path = ExpandHomePath(path.Trim());
+
+        if (OperatingSystem.IsWindows())
+            path = ConvertUnixPathToWindows(path);
+
+        return Path.GetFullPath(path);
+    }
+
+    /// <summary>
+    /// <see cref="Path.Combine(string, string)"/> after converting the base to OS form.<br />
+    /// Returns Unix (e.g. base <c>/c/dev/my-repo</c> + <c>.git</c> → <c>/c/dev/my-repo/.git</c>).
+    /// </summary>
+    public static string Combine(string unixBasePath, string relativeSegment) =>
+        ToUnixFormat(Path.Combine(ToCurrentOsFormat(unixBasePath), relativeSegment));
+
+    /// <summary>
+    /// <see cref="Path.GetDirectoryName(string)"/> after <see cref="ToCurrentOsFormat"/>.<br />
+    /// Returns Unix, or empty when there is no parent.
+    /// </summary>
+    public static string GetDirectoryName(string unixPath)
+    {
+        var parent = Path.GetDirectoryName(ToCurrentOsFormat(unixPath));
+        return string.IsNullOrEmpty(parent) ? string.Empty : ToUnixFormat(parent);
+    }
+
+    /// <summary>
+    /// Converts Unix-style drive paths (<c>/c/...</c>) to Windows drive paths (<c>C:\...</c>).<br />
+    /// Common when users enter paths from Git Bash, MSYS, or other bash terminals on Windows.
+    /// </summary>
+    private static string ConvertUnixPathToWindows(string path)
+    {
+        var normalized = path.Replace('\\', '/');
+
+        if (normalized.Length >= 3
+            && normalized[0] == '/'
+            && char.IsLetter(normalized[1])
+            && normalized[2] == '/')
+        {
+            var drive = char.ToUpperInvariant(normalized[1]);
+            var rest = normalized[3..].Replace('/', Path.DirectorySeparatorChar);
+            return $"{drive}:{Path.DirectorySeparatorChar}{rest}";
+        }
+
+        if (normalized.Length == 2 && normalized[0] == '/' && char.IsLetter(normalized[1]))
+            return $"{char.ToUpperInvariant(normalized[1])}:{Path.DirectorySeparatorChar}";
+
+        return path;
     }
 
     /// <summary>

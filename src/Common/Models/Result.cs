@@ -63,7 +63,7 @@ public readonly record struct Result<T> : IIResult<T>
     /// <summary>
     /// <inheritdoc cref="IIResult.Exception"/>
     /// </summary>
-    [JsonIgnore] 
+    [JsonIgnore]
     public Exception? Exception { get; }
 
     //--------------------------------------------
@@ -75,7 +75,7 @@ public readonly record struct Result<T> : IIResult<T>
     public static Result<T> Ok(string? message = null)
         => new(true, default, message, null, null);
 
-    public static Result<T> Failure(string? failureCode = null, string? failureMessage = null)
+    public static Result<T> Failure(string failureCode, string failureMessage)
         => new(false, default, failureMessage, failureCode, null);
 
     public static Result<T> FailWithCode(string failureCode)
@@ -83,6 +83,9 @@ public readonly record struct Result<T> : IIResult<T>
 
     public static Result<T> FailWithMessage(string failureMessage)
         => new(false, default, failureMessage, null, null);
+
+    public static Result<T> FailWithCodeAndData(string failureCode, T data)
+        => new(false, data, null, failureCode, null);
 
     public static Result<T> Error(Exception ex, string? errorCode = null)
         => new(false, default, ex.Message, errorCode, ex);
@@ -135,7 +138,7 @@ public readonly record struct Result : IIResult
     /// <summary>
     /// <inheritdoc cref="IIResult.Exception"/>
     /// </summary>
-    [JsonIgnore] 
+    [JsonIgnore]
     public Exception? Exception { get; }
 
     // Factory Methods for Clean Instantiation
@@ -146,7 +149,7 @@ public readonly record struct Result : IIResult
     public static Result Success(string? message = null)
         => Ok(message);
 
-    public static Result Failure(string failureCode, string? failureMessage = null )
+    public static Result Failure(string failureCode, string failureMessage)
         => new(false, failureMessage, failureCode, null);
 
     public static Result FailWithCode(string failureCode)

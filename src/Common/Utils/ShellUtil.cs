@@ -64,7 +64,7 @@ public static class ShellUtil
         shellName ??= GetShell();
         string? fileName = null;
         if (string.IsNullOrWhiteSpace(shellName))
-            return Result<(string?, string?)>.Failure("Shell name is required");
+            return Result<(string?, string?)>.FailWithMessage("Shell name is required");
 
         // For bash on macOS/Windows, check which profile file exists
         if (shellName == Shells.Bash && (OperatingSystem.IsMacOS() || OperatingSystem.IsWindows()))

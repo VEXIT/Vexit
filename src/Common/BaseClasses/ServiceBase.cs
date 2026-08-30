@@ -42,7 +42,8 @@ public abstract class ServiceBase
     protected Result<T> Failure<T>(Result failedResult)
         => Result<T>.Failure(
             failureCode: failedResult.FailureCode ?? string.Empty,
-            failureMessage: failedResult.Message);
+            failureMessage: failedResult.Message ?? failedResult.FailureCode ?? string.Empty);
+            
 
     /// <summary>
     /// Creates a failure result by propagating a failed generic Result.
@@ -54,7 +55,7 @@ public abstract class ServiceBase
     protected Result<TOutput> Failure<TInput, TOutput>(Result<TInput> failedResult)
         => Result<TOutput>.Failure(            
             failureCode: failedResult.FailureCode ?? string.Empty,
-            failureMessage: failedResult.Message);
+            failureMessage: failedResult.Message ?? failedResult.FailureCode ?? string.Empty);
 
 
     /// <summary>
@@ -66,12 +67,12 @@ public abstract class ServiceBase
     protected Result Failure<T>(Result<T> failedResult)
        => Result.Failure(
         failureCode: failedResult.FailureCode ?? string.Empty, 
-        failureMessage: failedResult.Message);
+        failureMessage: failedResult.Message ?? string.Empty);
 
     protected Result<T> Failure<T>(string failureCode, string? failureMessage = null)
         => Result<T>.Failure(
             failureCode: failureCode, 
-            failureMessage: failureMessage);
+            failureMessage: failureMessage ?? string.Empty);
 
     protected Result<T> FailWithCode<T>(string code)
         => Result<T>.FailWithCode(code);
@@ -92,7 +93,9 @@ public abstract class ServiceBase
         => Result.Success(message);
 
     protected Result Failure(string failureCode, string? failureMessage = null)
-        => Result.Failure(failureCode: failureCode, failureMessage: failureMessage);
+        => Result.Failure(
+            failureCode: failureCode, 
+            failureMessage: failureMessage ?? string.Empty);
 
     protected Result FailWithCode(string code)
         => Result.FailWithCode(code);
